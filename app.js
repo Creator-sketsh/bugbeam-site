@@ -82,7 +82,7 @@ function resetCaptcha(form){const fr=form&&form.querySelector('iframe[data-hcapt
 // A shared link like bugbeam.dev/?ref=BB-ACME-4K fills in the friend's referral code.
 (function(){const r=new URLSearchParams(location.search).get('ref'),el=document.getElementById('ref');
  if(r&&el)el.value=r.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20)})();
-document.getElementById('f').addEventListener('submit',async e=>{
+document.getElementById('f')&&document.getElementById('f').addEventListener('submit',async e=>{
  e.preventDefault();
  const site=document.getElementById('site').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,''),
        plan=document.getElementById('plan').value,
@@ -99,7 +99,8 @@ document.getElementById('f').addEventListener('submit',async e=>{
 
  const subject=`Bugbeam order: ${site}`,
        esc=x=>x.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])),
-       body=`Website: https://${site}\nPlan: ${plan}\nPayment: ${pay}\nEmail: ${email}`+(ref?`\nReferral code: ${ref}`:''),
+       extraEl=document.getElementById('extra'),extra=extraEl&&!extraEl.closest('[hidden]')?extraEl.value.trim().replace(/\s+/g,' '):'',
+       body=`Website: https://${site}\nPlan: ${plan}`+(extra?`\nOther sites: ${extra}`:'')+`\nPayment: ${pay}\nEmail: ${email}`+(ref?`\nReferral code: ${ref}`:''),
        mailtoHref=`mailto:support@bugbeam.dev?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
  // POST to Web3Forms. Returns true only on a confirmed success. 12s cap for slow mobile networks.
@@ -113,7 +114,7 @@ document.getElementById('f').addEventListener('submit',async e=>{
  };
 
  btn.disabled=true;btn.textContent='Sending…';
- const payload={access_key:'67c5140f-3e60-44e0-ae5b-4054ee807eb8',subject,from_name:'Bugbeam website',email,replyto:email,botcheck:'','h-captcha-response':capToken,Website:'https://'+site,Plan:plan,Payment:pay,Email:email,...(ref?{'Referral code':ref}:{}),message:body};
+ const payload={access_key:'67c5140f-3e60-44e0-ae5b-4054ee807eb8',subject,from_name:'Bugbeam website',email,replyto:email,botcheck:'','h-captcha-response':capToken,Website:'https://'+site,Plan:plan,...(extra?{'Other sites':extra}:{}),Payment:pay,Email:email,...(ref?{'Referral code':ref}:{}),message:body};
 
  // Try Web3Forms, and retry once if a transient network blip drops it (the tablet case).
  let ok=false;
@@ -183,7 +184,7 @@ function lvRun(){
  at(6800,()=>{S.textContent='Report sent ✓';let v=0;const iv=setInterval(()=>{v+=2;if(v>=74){v=74;clearInterval(iv)}R.style.setProperty('--v',v);SC.textContent=v},18)});
  at(10500,lvRun);  // loop
 }
-lvRun();
+if(document.getElementById('lvsite'))lvRun();   // (only the home page has the bug-test card)
 
 
 /* 3. NAV BAR + BOTTOM BAR auto-hide ========================================
@@ -210,7 +211,7 @@ lvRun();
    agents drew the order form, and on phones the headline typed itself out letter by letter.)
    Skipped entirely when the visitor prefers reduced motion. */
 const AG=[["Bugbeam","#3B82F6"],["Lead Scout","#A78BFA"],["Vision","#F472B6"],["Verifier","#84CC16"],["Gatekeeper","#FB7185"],["Sales","#FBBF24"],["Inbox","#38BDF8"],["Payments","#34D399"],["Full Test","#2DD4BF"],["Monitoring","#22D3EE"],["Coach","#F87171"]];
-document.getElementById('hudav').innerHTML=AG.map(a=>`<i style="background:${a[1]}"></i>`).join('');
+{const hav=document.getElementById('hudav');if(hav)hav.innerHTML=AG.map(a=>`<i style="background:${a[1]}"></i>`).join('');}
 
 let tourOn=false;  // true while the intro auto-tour is running (declared here so frame() can read it)
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -222,7 +223,7 @@ if(reduceMotion){
 }else{
  const introBtn=document.getElementById('replay');
  let built=false;
- introBtn.addEventListener('click',function first(){   // first tap: set the animation up, then play it
+ if(introBtn)introBtn.addEventListener('click',function first(){   // first tap: set the animation up, then play it
   if(built)return;built=true;introBtn.removeEventListener('click',first);
   document.getElementById('hud').classList.add('on');
   initBuild(true);   // true = start the intro now. (Was initBuild();introBtn.click(); but iOS
