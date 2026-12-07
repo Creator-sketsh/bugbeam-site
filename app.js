@@ -61,7 +61,7 @@ function resetCaptcha(form){const fr=form&&form.querySelector('iframe[data-hcapt
  const QA=[
   ['How much does it cost?','Free quick check: $0. Full test: $19 one time. Bugbeam Care: $69 for 3 months. Accessibility report: $129 one time.',[['See the prices','#pricing'],['Check my site free','#fq']]],
   ['What do I get?','A PDF with every bug: a screenshot, the steps to reproduce it, the device, and how serious it is. Up to 15 pages on desktop, tablet and phone, within 24 hours.',[['See a sample report','sample-report.pdf'],['Order the full test','#order']]],
-  ['How do I pay?','Pick what suits you when you order, no bank account or PayPal needed: crypto (a secure NOWPayments link, 100+ coins), Western Union (debit card or cash), or Whish Money / OMT. You get the payment details by email after you order.',[['Order','#order']]],
+  ['How do I pay?','Pick what suits you when you order, no bank account or PayPal needed: crypto (a secure NOWPayments link, 100+ coins), Western Union (debit card or cash), or Whish Money / OMT. With crypto you can pay right after you order; for the others you get the payment details by email.',[['Order','#order']]],
   ['What if you find nothing?','Our promise: full refund if we find no real bugs, if we can\'t test your site, or if your report isn\'t in your inbox within 24 hours of payment.',[['Check my site free first','#fq']]],
   ['Is it safe for my site?','Yes. We test only your public pages, the way a visitor sees them. We never sign up, log in, buy anything or send your forms with real data. No access to your code or accounts.',[]],
   ['How fast is it?','Within 24 hours of your payment, usually sooner. If it\'s late, you get a full refund. The free quick check usually arrives within 24 hours too.',[]],
@@ -78,6 +78,26 @@ function resetCaptcha(form){const fr=form&&form.querySelector('iframe[data-hcapt
   const a=e.target.closest('.acts a');if(a&&a.getAttribute('href').startsWith('#'))open(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 })();
+
+// "Pay now" links: one fixed NOWPayments invoice per price (an invoice can be paid many times). Shown after a Crypto
+// order is sent, so the order email (with the site) always reaches the agents first; the Payments agent then matches
+// the NOWPayments payout to that site's order by amount. A referral code changes the price, so it gets the emailed link.
+const PAY_LINKS=[
+ [/^Full test/,19,'https://nowpayments.io/payment/?iid=5196226055'],
+ [/^Bugbeam Care/,69,'https://nowpayments.io/payment/?iid=5306780353'],
+ [/^Accessibility/,129,'https://nowpayments.io/payment/?iid=6288718528'],
+ [/^Crypto Watchdog Team/,99,'https://nowpayments.io/payment/?iid=5695757932'],
+ [/^Crypto Watchdog \(/,39,'https://nowpayments.io/payment/?iid=5173225092']];
+function payLink(plan,pay,ref){
+ if(ref||!/^Crypto/.test(pay))return null;
+ const hit=PAY_LINKS.find(([re])=>re.test(plan));
+ return hit?{price:hit[1],url:hit[2]}:null}
+
+// Back from NOWPayments (?paid=1): say thanks at the order form.
+(function(){if(new URLSearchParams(location.search).get('paid')!=='1')return;
+ const m=document.getElementById('ordermsg');if(!m)return;
+ m.style.display='block';m.style.background='rgba(52,211,153,.1)';m.style.borderColor='rgba(52,211,153,.35)';
+ m.innerHTML='✓ Thanks for your payment! Your test starts as soon as it arrives, and you\'ll get a receipt by email. Questions? <a href="mailto:support@bugbeam.dev" style="color:var(--cyan)">support@bugbeam.dev</a>'})();
 
 // A shared link like bugbeam.dev/?ref=BB-ACME-4K fills in the friend's referral code.
 (function(){const r=new URLSearchParams(location.search).get('ref'),el=document.getElementById('ref');
@@ -127,7 +147,12 @@ document.getElementById('f')&&document.getElementById('f').addEventListener('sub
  m.style.display='block';
  if(ok){
   m.style.background='rgba(52,211,153,.1)';m.style.borderColor='rgba(52,211,153,.35)';
-  m.innerHTML=`✓ Order received for <b>${esc(site)}</b>. We'll email <b>${esc(email)}</b> the payment details, usually within a few hours (check spam too).`;
+  const link=payLink(plan,pay,ref);
+  m.innerHTML=link
+   ?`✓ Order received for <b>${esc(site)}</b>. Pay now and your test starts as soon as the payment arrives:`+
+    `<a class="btn pri" href="${link.url}" target="_blank" rel="noopener" style="display:flex;width:fit-content;margin:12px 0 8px">Pay $${link.price} now with crypto →</a>`+
+    `<span style="font-size:13px;color:var(--mut)">BTC, ETH, USDT, USDC and 100+ coins, on the secure NOWPayments page. Want to pay later? We'll also email <b>${esc(email)}</b> the payment link (check spam too).</span>`
+   :`✓ Order received for <b>${esc(site)}</b>. We'll email <b>${esc(email)}</b> the payment details, usually within a few hours (check spam too).`;
   document.getElementById('f').reset();btn.textContent='Order sent ✓';btn.disabled=true;
  }else{
   // No auto-redirect (it does nothing on tablets and freezes the button). Offer a link the user taps.
