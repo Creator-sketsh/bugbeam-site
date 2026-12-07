@@ -99,6 +99,13 @@ function payLink(plan,pay,ref){
  m.style.display='block';m.style.background='rgba(52,211,153,.1)';m.style.borderColor='rgba(52,211,153,.35)';
  m.innerHTML='✓ Thanks for your payment! Your test starts as soon as it arrives, and you\'ll get a receipt by email. Questions? <a href="mailto:support@bugbeam.dev" style="color:var(--cyan)">support@bugbeam.dev</a>'})();
 
+// Home page order button: "Pay now" for the paid plans, "Send my order" only for the free check.
+// (The Watchdog page has its own labels, set in watchdog.html.)
+(function(){const b=document.getElementById('sendbtn'),p=document.getElementById('plan');
+ if(!b||!p||!/Send my order|Pay now/.test(b.textContent))return;
+ const set=()=>{if(!b.disabled)b.textContent=/free/i.test(p.value)?'Send my order →':'Pay now →'};
+ p.addEventListener('change',set);set()})();
+
 // A shared link like bugbeam.dev/?ref=BB-ACME-4K fills in the friend's referral code.
 (function(){const r=new URLSearchParams(location.search).get('ref'),el=document.getElementById('ref');
  if(r&&el)el.value=r.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,20)})();
@@ -133,6 +140,7 @@ document.getElementById('f')&&document.getElementById('f').addEventListener('sub
   }catch(err){return false}finally{clearTimeout(tm)}
  };
 
+ const label=btn.textContent;   // "Pay now →", "Send my order →", "Watch my site →"...: put back if sending fails
  btn.disabled=true;btn.textContent='Sending…';
  const payload={access_key:'67c5140f-3e60-44e0-ae5b-4054ee807eb8',subject,from_name:'Bugbeam website',email,replyto:email,botcheck:'','h-captcha-response':capToken,Website:'https://'+site,Plan:plan,...(extra?{'Other sites':extra}:{}),Payment:pay,Email:email,...(ref?{'Referral code':ref}:{}),message:body};
 
@@ -149,16 +157,20 @@ document.getElementById('f')&&document.getElementById('f').addEventListener('sub
   m.style.background='rgba(52,211,153,.1)';m.style.borderColor='rgba(52,211,153,.35)';
   const link=payLink(plan,pay,ref);
   m.innerHTML=link
-   ?`✓ Order received for <b>${esc(site)}</b>. Pay now and your test starts as soon as the payment arrives:`+
-    `<a class="btn pri" href="${link.url}" target="_blank" rel="noopener" style="display:flex;width:fit-content;margin:12px 0 8px">Pay $${link.price} now with crypto →</a>`+
-    `<span style="font-size:13px;color:var(--mut)">BTC, ETH, USDT, USDC and 100+ coins, on the secure NOWPayments page. Want to pay later? We'll also email <b>${esc(email)}</b> the payment link (check spam too).</span>`
+   // Crypto: the order is in, so go straight to the payment page (same tab; NOWPayments sends them back with ?paid=1).
+   ?`✓ Order received for <b>${esc(site)}</b>. Taking you to the secure payment page ($${link.price})…`+
+    `<a class="btn pri" href="${link.url}" style="display:flex;width:fit-content;margin:12px 0 8px">Open the payment page →</a>`+
+    `<span style="font-size:13px;color:var(--mut)">BTC, ETH, USDT, USDC and 100+ coins, on NOWPayments. We'll also email <b>${esc(email)}</b> the payment link (check spam too).</span>`
+   :/free/i.test(plan)
+   ?`✓ Request received for <b>${esc(site)}</b>. We'll email <b>${esc(email)}</b> the result, usually within 24 hours (check spam too).`
    :`✓ Order received for <b>${esc(site)}</b>. We'll email <b>${esc(email)}</b> the payment details, usually within a few hours (check spam too).`;
-  document.getElementById('f').reset();btn.textContent='Order sent ✓';btn.disabled=true;
+  document.getElementById('f').reset();btn.textContent=link?'Opening payment…':'Order sent ✓';btn.disabled=true;
+  if(link)setTimeout(()=>{location.href=link.url},1200);
  }else{
   // No auto-redirect (it does nothing on tablets and freezes the button). Offer a link the user taps.
   m.style.background='rgba(249,115,22,.1)';m.style.borderColor='rgba(249,115,22,.4)';
   m.innerHTML=`Couldn't send just now. <a href="${mailtoHref}" style="color:var(--cyan);font-weight:700">Tap here to email your order</a>, or write to <b>support@bugbeam.dev</b> with the subject <b>${esc(subject)}</b>. You can also tap Send again.`;
-  btn.disabled=false;btn.textContent='Send my order →';
+  btn.disabled=false;btn.textContent=label;
  }
 });
 

@@ -31,8 +31,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <!-- Styles + behaviour (see styles.css and app.js) -->
-<link rel="stylesheet" href="styles.css?v=20261207">
-<script src="app.js?v=20261207" defer></script>
+<link rel="stylesheet" href="styles.css?v=20261207b">
+<script src="app.js?v=20261207b" defer></script>
 
 <!-- hCaptcha (spam/bot check on the order form — verified server-side by Web3Forms) -->
 <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
@@ -218,7 +218,7 @@
 
 <!-- ============================ ORDER =========================== -->
 <section id="order"><div class="wrap"><div class="order bx">
- <div><div class="eyebrow">Order</div><h2 class="h2" data-type>Get your site tested.</h2><p class="lead" data-type>Fill this in and click the button. Paying with crypto? You can pay right away on the next step. Other ways: we email you the payment details, usually within a few hours. Then your test starts.</p></div>
+ <div><div class="eyebrow">Order</div><h2 class="h2" data-type>Get your site tested.</h2><p class="lead" data-type>Fill this in and click Pay now. With crypto you go straight to the secure payment page. Other ways: we email you the payment details, usually within a few hours. Then your test starts.</p></div>
  <form id="f">
   <label for="site">Your website</label><input id="site" placeholder="yoursite.com" required autocomplete="url">
   <label for="cemail">Your email (we send the report here)</label><input id="cemail" type="email" placeholder="you@yoursite.com" required autocomplete="email">
@@ -229,7 +229,7 @@
   <!-- hCaptcha widget. This is Web3Forms' shared free-plan sitekey; Web3Forms verifies the
        response on its server (hCaptcha is turned on in the form's Spam & Security settings). -->
   <div class="h-captcha" data-sitekey="50b2fe65-b00b-4b9e-ad62-3ba471098be2" data-theme="dark"></div>
-  <button class="btn pri" id="sendbtn" type="submit" style="margin-top:6px">Send my order →</button>
+  <button class="btn pri" id="sendbtn" type="submit" style="margin-top:6px">Pay now →</button>
   <div id="ordermsg"></div>
   <div style="font-size:13px;color:var(--mut)">Or email <a href="mailto:support@bugbeam.dev" style="color:var(--cyan)">support@bugbeam.dev</a> with the subject <b>Bugbeam order: yoursite.com</b></div>
  </form>
