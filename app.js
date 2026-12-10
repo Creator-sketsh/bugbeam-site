@@ -30,7 +30,7 @@ function resetCaptcha(form){const fr=form&&form.querySelector('iframe[data-hcapt
  f.addEventListener('submit',async e=>{
   e.preventDefault();
   const s=site.value.trim().replace(/^https?:\/\//,'').replace(/\/$/,''),em=mail.value.trim();
-  if(document.getElementById('fq-hp').value)return;
+  if(!f.querySelector('[name="h-captcha-response"]')&&document.getElementById('fq-hp').value)return;   // honeypot: only without a human check (autofill can fill it)
   if(!/^[^\s\/]+\.[^\s\/]{2,}/.test(s)){show('Type your website, for example <b>yoursite.com</b>.');site.focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){show('Type the email where you want the result.');mail.focus();return}
   f.classList.add('typing');
@@ -118,11 +118,14 @@ document.getElementById('f')&&document.getElementById('f').addEventListener('sub
        ref=document.getElementById('ref').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,''),
        m=document.getElementById('ordermsg'),
        btn=document.getElementById('sendbtn');
- if(!site||!email||document.getElementById('hp').value)return;          // hp = honeypot: a filled value means a bot
+ if(!site||!email)return;
 
  // hCaptcha token (if the widget is present, a human check must be passed first).
  const cap=document.getElementById('f').querySelector('[name="h-captcha-response"]'),capToken=cap?cap.value:'';
  if(cap&&!capToken){m.style.display='block';m.textContent='Please complete the "I’m human" check, then send again.';return}
+ // hp = honeypot. Only trusted when there is no human check: Chrome's autofill can fill it for real people,
+ // and the order then stopped silently ("Pay now does nothing"). A passed hCaptcha already proves a human.
+ if(!capToken&&document.getElementById('hp').value)return;
 
  const subject=`Bugbeam order: ${site}`,
        esc=x=>x.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])),
